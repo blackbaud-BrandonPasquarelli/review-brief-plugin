@@ -255,9 +255,10 @@ classDef new fill:#e6ffec,stroke:#2da44e
 classDef gone fill:#ffebe9,stroke:#cf222e
 A["NewThing"]:::new
 ```
-The page uses a dark theme (mermaid `theme:'dark'`). The script automatically remaps common light GitHub fills
-(`#e6ffec`, `#ffebe9`, `#fff8c5`, `#ddf4ff`, `#fbefff`, `#f6f8fa`, `#fff`) to dark equivalents and adds light text,
-so these light colors are safe to use. Avoid other light custom fills.
+The page follows the browser's light/dark preference (`prefers-color-scheme`, which the canvas theme toggle
+switches) and re-renders diagrams with mermaid's `default` or `dark` theme when it changes. Common GitHub fills
+(`#e6ffec`, `#ffebe9`, `#fff8c5`, `#ddf4ff`, `#fbefff`, `#f6f8fa`, `#fff`) and their dark equivalents are swapped
+for the active theme, with readable text added, so these colors are safe to use. Avoid other custom fills.
 
 **Angular / SKY UX SPA**
 - UI structure before/after: tabs, routes, and modal sections.
