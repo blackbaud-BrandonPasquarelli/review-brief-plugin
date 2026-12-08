@@ -108,6 +108,11 @@ Prerequisites: `gh` authenticated for GitHub; `az` with the `azure-devops` exten
    repos read the working tree and use `git show <ref>:<path>`; for PRs use the clone or `gh api`.
    For very large changes, delegate per-area summaries to parallel `explore` agents. Give each one a list of
    paths and ask for a one-line description per file plus any concerns.
+   **For PR sources, also read the existing review threads** (bot reviewers such as CodeRabbit, plus human
+   comments and the author's replies). GitHub: `gh api repos/<o>/<r>/pulls/<N>/comments --paginate` for inline
+   threads and `gh pr view <N> --comments` for top-level comments. ADO:
+   `az devops invoke --area git --resource pullRequestThreads --route-parameters project=<p> repositoryId=<repo> pullRequestId=<N>`.
+   Skip this step for sources that are not PRs.
 4. **Write `config.json` in the out folder** (see the schema below and `config.example.json`):
    - Describe **every** file in one plain-English line, saying what changed rather than what the file is.
    - Define `areas` that match how a reviewer thinks, e.g. feature folder, shared contracts, debug pages,
@@ -120,6 +125,10 @@ Prerequisites: `gh` authenticated for GitHub; `az` with the `azure-devops` exten
        API breaking changes, security (e.g. untrusted input reaching prompts).
      - `warn` — leftover or commented-out code, inconsistencies, TODOs, magic numbers.
      - `info` — useful context such as consolidations or renames.
+     - **Don't re-raise concerns that an existing thread already covers.** If the author replied (e.g. "accepted
+       risk", "out of scope", or a fix commit), make it an `info` note that cites the thread and the reply, and
+       drop the matching hotspot checks. Keep `risk`/`warn` only for concerns that no thread covers, or whose
+       thread is unanswered or unresolved. Say in that note that the thread is still open.
    - Add `diagrams` (see guidance below). **Before AND after** component/data-flow diagrams are the
      most valued part of the page.
    - Add 3–7 `hotspots` (see "Choosing hotspots" below): the code a reviewer **must** read if they read
@@ -149,7 +158,7 @@ Prerequisites: `gh` authenticated for GitHub; `az` with the `azure-devops` exten
    Diagrams live in a hidden tab but still render, so the mermaid check works from any tab. Do not tick anything during verification, because that
    saves progress in the user's browser.
 7. **Report** in 100 words or fewer: the output path, the regenerate command, 3–5 bullets on what the page
-   shows, the discrepancies found, and proof that `git status` was unchanged (local sources).
+   shows, the discrepancies found, which concerns were already raised in existing threads, and proof that `git status` was unchanged (local sources).
 
 ## Pairing with a code review
 
@@ -159,7 +168,9 @@ This page orients the human reviewer; it is not a code review. When the user wan
    It must review the code, not this page or its config. Optionally pass the hotspots as starting points, but
    say they are not the only places to check.
 2. **Merge its findings into the page.** Add each confirmed finding as a `notes` entry with severity `risk` or
-   `warn` and its `files`. If a finding falls outside every hotspot, add or adjust a hotspot. Regenerate.
+   `warn` and its `files`. First, compare each finding with the existing PR review threads from step 3. A
+   finding the author has already answered becomes an `info` note that cites that reply. If a finding falls
+   outside every hotspot, add or adjust a hotspot. Regenerate.
 3. **Hand off.** Tell the user to read the hotspot code themselves before approving. Do not post comments,
    votes, or approvals to the PR unless the user explicitly asks.
 
